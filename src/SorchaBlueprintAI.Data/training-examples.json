@@ -1,0 +1,172 @@
+[
+  {
+    "requirement": "Select user name and email, then disclose to verifier",
+    "blueprint": {
+      "id": "example-1",
+      "description": "Disclose user name and email to verifier",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["name", "email"],
+            "source": "user_data"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "disclose",
+          "parameters": {
+            "to": "verifier",
+            "fields": ["name", "email"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Calculate age from date of birth and only share if over 18",
+    "blueprint": {
+      "id": "example-2",
+      "description": "Age verification - disclose only if over 18",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["date_of_birth"],
+            "source": "user_data"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "compute",
+          "parameters": {
+            "function": "calculate_age",
+            "input": "date_of_birth",
+            "output": "age"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "filter",
+          "parameters": {
+            "condition": "age >= 18"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "disclose",
+          "parameters": {
+            "to": "age_verifier",
+            "fields": ["age_verification_passed"],
+            "value": true
+          },
+          "condition": "age >= 18"
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Hash the email address before sharing with analytics service",
+    "blueprint": {
+      "id": "example-3",
+      "description": "Share hashed email with analytics",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["email"],
+            "source": "user_data"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "transform",
+          "parameters": {
+            "function": "sha256_hash",
+            "input": "email",
+            "output": "email_hash"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "disclose",
+          "parameters": {
+            "to": "analytics_service",
+            "fields": ["email_hash"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Verify user identity by checking government ID, then share verification status",
+    "blueprint": {
+      "id": "example-4",
+      "description": "Government ID verification workflow",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["government_id", "name", "date_of_birth"],
+            "source": "user_data"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "verify",
+          "parameters": {
+            "method": "government_id_check",
+            "fields": ["government_id", "name", "date_of_birth"],
+            "verifier": "identity_service"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "disclose",
+          "parameters": {
+            "to": "requesting_party",
+            "fields": ["verification_status", "verification_timestamp"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Select salary and employment status, compute tax bracket, then share only the tax bracket with tax authority",
+    "blueprint": {
+      "id": "example-5",
+      "description": "Tax bracket disclosure",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["salary", "employment_status"],
+            "source": "user_data"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "compute",
+          "parameters": {
+            "function": "calculate_tax_bracket",
+            "inputs": ["salary", "employment_status"],
+            "output": "tax_bracket"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "disclose",
+          "parameters": {
+            "to": "tax_authority",
+            "fields": ["tax_bracket"]
+          }
+        }
+      ]
+    }
+  }
+]
