@@ -1,5 +1,6 @@
 using LLama;
 using LLama.Common;
+using LLama.Sampling;
 using SorchaBlueprintAI.Core.Models;
 
 namespace SorchaBlueprintAI.Core.Services;
@@ -10,27 +11,17 @@ namespace SorchaBlueprintAI.Core.Services;
 public class LLMService : IDisposable
 {
     private readonly LLamaWeights _model;
-    private readonly LLamaContext _context;
-    private readonly IInferenceParams _inferenceParams;
+    private readonly ModelParams _modelParams;
 
     public LLMService(string modelPath, int contextSize = 4096, int gpuLayerCount = 0)
     {
-        var parameters = new ModelParams(modelPath)
+        _modelParams = new ModelParams(modelPath)
         {
             ContextSize = (uint)contextSize,
-            GpuLayerCount = gpuLayerCount, // 0 = CPU only, increase for GPU
-            Seed = 42 // Fixed seed for reproducibility in testing
+            GpuLayerCount = gpuLayerCount // 0 = CPU only, increase for GPU
         };
 
-        _model = LLamaWeights.LoadFromFile(parameters);
-        _context = _model.CreateContext(parameters);
-
-        _inferenceParams = new InferenceParams
-        {
-            Temperature = 0.1f,
-            MaxTokens = 2048,
-            AntiPrompts = new List<string> { "</blueprint>", "Human:", "User:" }
-        };
+        _model = LLamaWeights.LoadFromFile(_modelParams);
     }
 
     /// <summary>
@@ -38,16 +29,39 @@ public class LLMService : IDisposable
     /// </summary>
     public async Task<string> GenerateAsync(string prompt, int maxTokens = 2048, double temperature = 0.1)
     {
-        var executor = new InstructExecutor(_context);
+        if (_model == null)
+        {
+            throw new InvalidOperationException("LLM model is not initialized");
+        }
 
-        _inferenceParams.Temperature = (float)temperature;
-        _inferenceParams.MaxTokens = maxTokens;
+        var executor = new StatelessExecutor(_model, _modelParams);
+
+        // Create a new InferenceParams for each call
+        var inferenceParams = new InferenceParams
+        {
+            MaxTokens = maxTokens,
+            AntiPrompts = new List<string> { "</blueprint>", "Human:", "User:" },
+            SamplingPipeline = new DefaultSamplingPipeline
+            {
+                Temperature = (float)temperature
+            }
+        };
 
         var result = new List<string>();
 
-        await foreach (var text in executor.InferAsync(prompt, _inferenceParams))
+        try
         {
-            result.Add(text);
+            await foreach (var text in executor.InferAsync(prompt, inferenceParams, CancellationToken.None))
+            {
+                if (text != null)
+                {
+                    result.Add(text);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"LLM inference failed: {ex.Message}", ex);
         }
 
         return string.Join("", result);
@@ -56,11 +70,10 @@ public class LLMService : IDisposable
     /// <summary>
     /// Check if model is loaded and ready
     /// </summary>
-    public bool IsReady => _model != null && _context != null;
+    public bool IsReady => _model != null;
 
     public void Dispose()
     {
-        _context?.Dispose();
         _model?.Dispose();
     }
 }

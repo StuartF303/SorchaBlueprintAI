@@ -36,10 +36,17 @@ public class BlueprintGenerator
 
             // Generate Blueprint JSON from LLM
             var llmOutput = await _llmService.GenerateAsync(
-                prompt, 
-                request.MaxTokens, 
+                prompt,
+                request.MaxTokens,
                 request.Temperature
             );
+
+            if (string.IsNullOrWhiteSpace(llmOutput))
+            {
+                result.Success = false;
+                result.ErrorMessage = "LLM returned empty output";
+                return result;
+            }
 
             // Extract JSON from response
             var blueprintJson = ExtractJson(llmOutput);

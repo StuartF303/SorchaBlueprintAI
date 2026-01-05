@@ -168,5 +168,907 @@
         }
       ]
     }
+  },
+  {
+    "requirement": "A simple multiparty ping-pong between 2 users",
+    "blueprint": {
+      "id": "example-6",
+      "description": "Two-party ping-pong message exchange",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["message"],
+            "source": "user1"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "disclose",
+          "parameters": {
+            "to": "user2",
+            "fields": ["message"]
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "select",
+          "parameters": {
+            "fields": ["response"],
+            "source": "user2"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "disclose",
+          "parameters": {
+            "to": "user1",
+            "fields": ["response"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "User shares medical records with doctor, doctor provides diagnosis, share diagnosis with insurance",
+    "blueprint": {
+      "id": "example-7",
+      "description": "Medical records sharing and diagnosis workflow",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["medical_records", "symptoms"],
+            "source": "patient"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "disclose",
+          "parameters": {
+            "to": "doctor",
+            "fields": ["medical_records", "symptoms"]
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "select",
+          "parameters": {
+            "fields": ["diagnosis", "treatment_plan"],
+            "source": "doctor"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "transform",
+          "parameters": {
+            "function": "redact_sensitive_details",
+            "input": "diagnosis",
+            "output": "diagnosis_summary"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "disclose",
+          "parameters": {
+            "to": "insurance_company",
+            "fields": ["diagnosis_summary"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Three-way auction where seller posts item, multiple buyers bid, highest bidder wins",
+    "blueprint": {
+      "id": "example-8",
+      "description": "Multi-party auction workflow",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["item_details", "minimum_bid"],
+            "source": "seller"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "disclose",
+          "parameters": {
+            "to": "all_buyers",
+            "fields": ["item_details", "minimum_bid"]
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "select",
+          "parameters": {
+            "fields": ["bid_amount", "buyer_id"],
+            "source": "buyers"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "compute",
+          "parameters": {
+            "function": "find_highest_bid",
+            "inputs": ["bid_amount", "buyer_id"],
+            "output": "winning_bid"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "disclose",
+          "parameters": {
+            "to": "seller",
+            "fields": ["winning_bid", "buyer_id"]
+          }
+        },
+        {
+          "id": "step-6",
+          "action": "disclose",
+          "parameters": {
+            "to": "winning_buyer",
+            "fields": ["auction_result", "payment_details"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Collect user preferences, encrypt them, and store in database",
+    "blueprint": {
+      "id": "example-9",
+      "description": "Encrypted preference storage",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["preferences", "settings"],
+            "source": "user"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "transform",
+          "parameters": {
+            "function": "aes_encrypt",
+            "input": "preferences",
+            "output": "encrypted_preferences"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "disclose",
+          "parameters": {
+            "to": "database",
+            "fields": ["encrypted_preferences", "user_id"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Multi-step KYC verification: check ID, verify address, check sanctions list, approve if all pass",
+    "blueprint": {
+      "id": "example-10",
+      "description": "Complete KYC verification workflow",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["government_id", "name", "date_of_birth", "address", "proof_of_address"],
+            "source": "user"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "verify",
+          "parameters": {
+            "method": "government_id_check",
+            "fields": ["government_id", "name", "date_of_birth"],
+            "verifier": "id_verification_service"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "verify",
+          "parameters": {
+            "method": "address_verification",
+            "fields": ["address", "proof_of_address"],
+            "verifier": "address_verification_service"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "verify",
+          "parameters": {
+            "method": "sanctions_check",
+            "fields": ["name", "date_of_birth", "address"],
+            "verifier": "sanctions_screening_service"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "compute",
+          "parameters": {
+            "function": "evaluate_kyc_status",
+            "inputs": ["id_verified", "address_verified", "sanctions_clear"],
+            "output": "kyc_approved"
+          }
+        },
+        {
+          "id": "step-6",
+          "action": "disclose",
+          "parameters": {
+            "to": "user",
+            "fields": ["kyc_approved", "approval_timestamp"]
+          },
+          "condition": "kyc_approved == true"
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Customer orders product, payment is verified, inventory is checked, if available ship and notify customer",
+    "blueprint": {
+      "id": "example-11",
+      "description": "E-commerce order fulfillment workflow",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["product_id", "quantity", "payment_info", "shipping_address"],
+            "source": "customer"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "verify",
+          "parameters": {
+            "method": "payment_verification",
+            "fields": ["payment_info"],
+            "verifier": "payment_gateway"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "select",
+          "parameters": {
+            "fields": ["inventory_count"],
+            "source": "inventory_system"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "filter",
+          "parameters": {
+            "condition": "inventory_count >= quantity && payment_verified == true"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "disclose",
+          "parameters": {
+            "to": "shipping_service",
+            "fields": ["product_id", "quantity", "shipping_address"]
+          },
+          "condition": "inventory_count >= quantity && payment_verified == true"
+        },
+        {
+          "id": "step-6",
+          "action": "disclose",
+          "parameters": {
+            "to": "customer",
+            "fields": ["order_confirmed", "tracking_number", "estimated_delivery"]
+          },
+          "condition": "inventory_count >= quantity && payment_verified == true"
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Round-robin data sharing where user A shares with B, B shares with C, C shares back with A",
+    "blueprint": {
+      "id": "example-12",
+      "description": "Round-robin three-party data exchange",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["data_a"],
+            "source": "user_a"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "disclose",
+          "parameters": {
+            "to": "user_b",
+            "fields": ["data_a"]
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "select",
+          "parameters": {
+            "fields": ["data_b"],
+            "source": "user_b"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "disclose",
+          "parameters": {
+            "to": "user_c",
+            "fields": ["data_b"]
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "select",
+          "parameters": {
+            "fields": ["data_c"],
+            "source": "user_c"
+          }
+        },
+        {
+          "id": "step-6",
+          "action": "disclose",
+          "parameters": {
+            "to": "user_a",
+            "fields": ["data_c"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Patient consent workflow: patient provides consent for data sharing, verify consent is informed, log consent decision, notify healthcare providers if approved",
+    "blueprint": {
+      "id": "example-13",
+      "description": "Healthcare consent management with audit trail",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["patient_id", "consent_form", "data_categories", "authorized_providers", "consent_timestamp"],
+            "source": "patient"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "verify",
+          "parameters": {
+            "method": "informed_consent_validation",
+            "fields": ["consent_form", "patient_id"],
+            "verifier": "consent_verification_service"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "compute",
+          "parameters": {
+            "function": "evaluate_consent_completeness",
+            "inputs": ["consent_form", "data_categories", "authorized_providers"],
+            "output": "consent_valid"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "filter",
+          "parameters": {
+            "condition": "consent_valid == true"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "transform",
+          "parameters": {
+            "function": "generate_consent_audit_log",
+            "inputs": ["patient_id", "consent_timestamp", "authorized_providers", "data_categories"],
+            "output": "audit_log_entry"
+          }
+        },
+        {
+          "id": "step-6",
+          "action": "disclose",
+          "parameters": {
+            "to": "audit_database",
+            "fields": ["audit_log_entry", "patient_id", "consent_timestamp"]
+          }
+        },
+        {
+          "id": "step-7",
+          "action": "disclose",
+          "parameters": {
+            "to": "authorized_providers",
+            "fields": ["patient_id", "data_categories", "consent_approval", "expiry_date"]
+          },
+          "condition": "consent_valid == true"
+        },
+        {
+          "id": "step-8",
+          "action": "disclose",
+          "parameters": {
+            "to": "patient",
+            "fields": ["consent_confirmation", "consent_id", "providers_notified"]
+          },
+          "condition": "consent_valid == true"
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Expense reimbursement workflow: employee submits expense with receipts, manager approves, finance verifies budget, process payment if all checks pass",
+    "blueprint": {
+      "id": "example-14",
+      "description": "Corporate expense reimbursement approval chain",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["employee_id", "expense_amount", "expense_category", "receipts", "business_justification", "date_incurred"],
+            "source": "employee"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "verify",
+          "parameters": {
+            "method": "receipt_validation",
+            "fields": ["receipts", "expense_amount"],
+            "verifier": "ocr_receipt_scanner"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "disclose",
+          "parameters": {
+            "to": "manager",
+            "fields": ["employee_id", "expense_amount", "expense_category", "receipts", "business_justification"]
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "select",
+          "parameters": {
+            "fields": ["manager_approval", "approval_notes"],
+            "source": "manager"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "filter",
+          "parameters": {
+            "condition": "manager_approval == true"
+          }
+        },
+        {
+          "id": "step-6",
+          "action": "select",
+          "parameters": {
+            "fields": ["department_budget", "budget_remaining"],
+            "source": "finance_system"
+          }
+        },
+        {
+          "id": "step-7",
+          "action": "compute",
+          "parameters": {
+            "function": "check_budget_availability",
+            "inputs": ["expense_amount", "budget_remaining", "expense_category"],
+            "output": "budget_approved"
+          }
+        },
+        {
+          "id": "step-8",
+          "action": "filter",
+          "parameters": {
+            "condition": "budget_approved == true && manager_approval == true"
+          }
+        },
+        {
+          "id": "step-9",
+          "action": "disclose",
+          "parameters": {
+            "to": "payment_processor",
+            "fields": ["employee_id", "expense_amount", "payment_method"]
+          },
+          "condition": "budget_approved == true && manager_approval == true"
+        },
+        {
+          "id": "step-10",
+          "action": "disclose",
+          "parameters": {
+            "to": "employee",
+            "fields": ["reimbursement_approved", "payment_reference", "expected_payment_date"]
+          },
+          "condition": "budget_approved == true && manager_approval == true"
+        },
+        {
+          "id": "step-11",
+          "action": "disclose",
+          "parameters": {
+            "to": "accounting_system",
+            "fields": ["expense_amount", "expense_category", "employee_id", "approval_chain", "transaction_id"]
+          },
+          "condition": "budget_approved == true && manager_approval == true"
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Professional license application: applicant submits credentials, verify education and work history, check criminal background, exam board reviews, issue license if qualified",
+    "blueprint": {
+      "id": "example-15",
+      "description": "Public sector professional licensing workflow",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["applicant_id", "name", "date_of_birth", "education_certificates", "work_history", "professional_references", "application_fee_receipt"],
+            "source": "applicant"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "verify",
+          "parameters": {
+            "method": "payment_verification",
+            "fields": ["application_fee_receipt"],
+            "verifier": "payment_system"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "filter",
+          "parameters": {
+            "condition": "payment_verified == true"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "verify",
+          "parameters": {
+            "method": "education_credential_verification",
+            "fields": ["education_certificates", "applicant_id"],
+            "verifier": "national_education_database"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "verify",
+          "parameters": {
+            "method": "employment_history_check",
+            "fields": ["work_history", "applicant_id"],
+            "verifier": "employer_verification_service"
+          }
+        },
+        {
+          "id": "step-6",
+          "action": "verify",
+          "parameters": {
+            "method": "criminal_background_check",
+            "fields": ["name", "date_of_birth", "applicant_id"],
+            "verifier": "national_criminal_database"
+          }
+        },
+        {
+          "id": "step-7",
+          "action": "compute",
+          "parameters": {
+            "function": "calculate_eligibility_score",
+            "inputs": ["education_verified", "employment_verified", "background_clear", "years_experience"],
+            "output": "eligibility_score"
+          }
+        },
+        {
+          "id": "step-8",
+          "action": "filter",
+          "parameters": {
+            "condition": "eligibility_score >= 70 && background_clear == true"
+          }
+        },
+        {
+          "id": "step-9",
+          "action": "disclose",
+          "parameters": {
+            "to": "licensing_board",
+            "fields": ["applicant_id", "name", "education_verified", "employment_verified", "background_clear", "eligibility_score", "professional_references"]
+          },
+          "condition": "eligibility_score >= 70"
+        },
+        {
+          "id": "step-10",
+          "action": "select",
+          "parameters": {
+            "fields": ["board_decision", "decision_notes", "conditions"],
+            "source": "licensing_board"
+          }
+        },
+        {
+          "id": "step-11",
+          "action": "filter",
+          "parameters": {
+            "condition": "board_decision == 'approved'"
+          }
+        },
+        {
+          "id": "step-12",
+          "action": "transform",
+          "parameters": {
+            "function": "generate_license_certificate",
+            "inputs": ["applicant_id", "name", "license_type", "issue_date", "expiry_date"],
+            "output": "license_certificate"
+          }
+        },
+        {
+          "id": "step-13",
+          "action": "disclose",
+          "parameters": {
+            "to": "public_license_registry",
+            "fields": ["applicant_id", "name", "license_number", "license_type", "issue_date", "expiry_date", "license_status"]
+          },
+          "condition": "board_decision == 'approved'"
+        },
+        {
+          "id": "step-14",
+          "action": "disclose",
+          "parameters": {
+            "to": "applicant",
+            "fields": ["license_certificate", "license_number", "issue_date", "expiry_date", "renewal_instructions"]
+          },
+          "condition": "board_decision == 'approved'"
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Clinical trial enrollment: patient expresses interest, verify eligibility criteria, obtain informed consent, randomize to treatment group, enroll and notify research team",
+    "blueprint": {
+      "id": "example-16",
+      "description": "Clinical trial patient enrollment workflow",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["patient_id", "name", "date_of_birth", "medical_history", "current_medications", "contact_info"],
+            "source": "patient"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "select",
+          "parameters": {
+            "fields": ["trial_id", "inclusion_criteria", "exclusion_criteria", "trial_phase"],
+            "source": "trial_database"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "compute",
+          "parameters": {
+            "function": "evaluate_eligibility",
+            "inputs": ["medical_history", "current_medications", "date_of_birth", "inclusion_criteria", "exclusion_criteria"],
+            "output": "eligible"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "filter",
+          "parameters": {
+            "condition": "eligible == true"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "disclose",
+          "parameters": {
+            "to": "patient",
+            "fields": ["trial_information", "risks", "benefits", "consent_form"]
+          },
+          "condition": "eligible == true"
+        },
+        {
+          "id": "step-6",
+          "action": "select",
+          "parameters": {
+            "fields": ["signed_consent", "consent_date", "witness_signature"],
+            "source": "patient"
+          }
+        },
+        {
+          "id": "step-7",
+          "action": "verify",
+          "parameters": {
+            "method": "consent_completeness_check",
+            "fields": ["signed_consent", "witness_signature"],
+            "verifier": "regulatory_compliance_system"
+          }
+        },
+        {
+          "id": "step-8",
+          "action": "compute",
+          "parameters": {
+            "function": "randomize_treatment_assignment",
+            "inputs": ["patient_id", "trial_id", "stratification_factors"],
+            "output": "treatment_group"
+          }
+        },
+        {
+          "id": "step-9",
+          "action": "transform",
+          "parameters": {
+            "function": "generate_participant_id",
+            "inputs": ["patient_id", "trial_id", "enrollment_date"],
+            "output": "participant_id"
+          }
+        },
+        {
+          "id": "step-10",
+          "action": "disclose",
+          "parameters": {
+            "to": "trial_database",
+            "fields": ["participant_id", "patient_id", "treatment_group", "enrollment_date", "consent_date"]
+          }
+        },
+        {
+          "id": "step-11",
+          "action": "disclose",
+          "parameters": {
+            "to": "research_team",
+            "fields": ["participant_id", "treatment_group", "enrollment_date", "baseline_data"]
+          }
+        },
+        {
+          "id": "step-12",
+          "action": "disclose",
+          "parameters": {
+            "to": "patient",
+            "fields": ["participant_id", "enrollment_confirmation", "study_schedule", "contact_information"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "requirement": "Government procurement bid evaluation: vendors submit bids, verify vendor qualifications, evaluate technical and price scores, select winner based on criteria, award contract",
+    "blueprint": {
+      "id": "example-17",
+      "description": "Public sector procurement bid evaluation and award",
+      "steps": [
+        {
+          "id": "step-1",
+          "action": "select",
+          "parameters": {
+            "fields": ["vendor_id", "company_name", "bid_amount", "technical_proposal", "financial_statements", "certifications", "past_performance"],
+            "source": "vendors"
+          }
+        },
+        {
+          "id": "step-2",
+          "action": "verify",
+          "parameters": {
+            "method": "vendor_registration_check",
+            "fields": ["vendor_id", "certifications"],
+            "verifier": "vendor_registry_system"
+          }
+        },
+        {
+          "id": "step-3",
+          "action": "verify",
+          "parameters": {
+            "method": "financial_viability_check",
+            "fields": ["financial_statements", "company_name"],
+            "verifier": "financial_assessment_service"
+          }
+        },
+        {
+          "id": "step-4",
+          "action": "filter",
+          "parameters": {
+            "condition": "vendor_registered == true && financially_viable == true"
+          }
+        },
+        {
+          "id": "step-5",
+          "action": "compute",
+          "parameters": {
+            "function": "calculate_technical_score",
+            "inputs": ["technical_proposal", "past_performance", "certifications"],
+            "output": "technical_score"
+          }
+        },
+        {
+          "id": "step-6",
+          "action": "compute",
+          "parameters": {
+            "function": "calculate_price_score",
+            "inputs": ["bid_amount", "budget_estimate"],
+            "output": "price_score"
+          }
+        },
+        {
+          "id": "step-7",
+          "action": "compute",
+          "parameters": {
+            "function": "calculate_overall_score",
+            "inputs": ["technical_score", "price_score", "technical_weight", "price_weight"],
+            "output": "overall_score"
+          }
+        },
+        {
+          "id": "step-8",
+          "action": "compute",
+          "parameters": {
+            "function": "rank_vendors",
+            "inputs": ["overall_score", "vendor_id"],
+            "output": "vendor_rankings"
+          }
+        },
+        {
+          "id": "step-9",
+          "action": "compute",
+          "parameters": {
+            "function": "select_winning_vendor",
+            "inputs": ["vendor_rankings", "minimum_score_threshold"],
+            "output": "winning_vendor_id"
+          }
+        },
+        {
+          "id": "step-10",
+          "action": "transform",
+          "parameters": {
+            "function": "generate_award_decision_report",
+            "inputs": ["vendor_rankings", "winning_vendor_id", "evaluation_criteria"],
+            "output": "award_decision_report"
+          }
+        },
+        {
+          "id": "step-11",
+          "action": "disclose",
+          "parameters": {
+            "to": "procurement_oversight_board",
+            "fields": ["award_decision_report", "vendor_rankings", "winning_vendor_id"]
+          }
+        },
+        {
+          "id": "step-12",
+          "action": "disclose",
+          "parameters": {
+            "to": "winning_vendor",
+            "fields": ["contract_award_notice", "contract_value", "contract_terms", "project_timeline"]
+          }
+        },
+        {
+          "id": "step-13",
+          "action": "disclose",
+          "parameters": {
+            "to": "public_transparency_portal",
+            "fields": ["procurement_id", "winning_vendor_id", "company_name", "contract_value", "award_date"]
+          }
+        },
+        {
+          "id": "step-14",
+          "action": "disclose",
+          "parameters": {
+            "to": "unsuccessful_vendors",
+            "fields": ["bid_outcome", "overall_score", "debrief_availability"]
+          }
+        }
+      ]
+    }
   }
 ]
